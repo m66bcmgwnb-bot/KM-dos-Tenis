@@ -14,16 +14,29 @@ if (fs.existsSync(envPath)) {
 }
 
 const PORT = process.env.PORT || 3000;
-const RAW_URL = process.env.BASE_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`;
-const BASE_URL = RAW_URL.replace(/\/$/, "");
 const CLIENT_ID = process.env.STRAVA_CLIENT_ID;
 const CLIENT_SECRET = process.env.STRAVA_CLIENT_SECRET;
-const STRAVA_CONFIGURED = Boolean(CLIENT_ID && CLIENT_SECRET);
 const TOKEN_FILE = path.join(__dirname, "tokens.json");
 const INDEX_FILE = path.join(__dirname, "index.html");
 
-if (!STRAVA_CONFIGURED) {
-  console.warn("[AVISO] Strava não configurado. O site iniciará, mas a integração ficará indisponível até definir STRAVA_CLIENT_ID e STRAVA_CLIENT_SECRET.");
+const MIME_TYPES = {
+  ".jpeg": "image/jpeg",
+  ".jpg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+};
+
+if (!CLIENT_ID || !CLIENT_SECRET) {
+  console.error("[ERRO] Defina STRAVA_CLIENT_ID e STRAVA_CLIENT_SECRET nas variáveis de ambiente.");
+  process.exit(1);
+}
+
+function getBaseUrl(req) {
+  if (process.env.BASE_URL) return process.env.BASE_URL.replace(/\/$/, "");
+  const proto = (req.headers["x-forwarded-proto"] || "http").split(",")[0].trim();
+  const host = req.headers["x-forwarded-host"] || req.headers.host;
+  if (host) return `${proto}://${host}`;
+  return (process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`).replace(/\/$/, "");
 }
 
 function loadTokens() {
@@ -46,7 +59,6 @@ function saveTokens(t, existingAthlete = null) {
 }
 
 async function tokenRequest(params) {
-  if (!STRAVA_CONFIGURED) throw new Error("Integração Strava não configurada no servidor.");
   const res = await fetch("https://www.strava.com/oauth/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -86,9 +98,19 @@ function readCookie(req, name) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, BASE_URL);
+  const baseUrl = getBaseUrl(req);
+  const url = new URL(req.url, baseUrl);
 
   try {
+    const ext = path.extname(url.pathname).toLowerCase();
+    if (MIME_TYPES[ext]) {
+      const safeFile = path.join(__dirname, path.basename(url.pathname));
+      if (fs.existsSync(safeFile)) {
+        res.writeHead(200, { "Content-Type": MIME_TYPES[ext], "Cache-Control": "public, max-age=86400" });
+        return res.end(fs.readFileSync(safeFile));
+      }
+    }
+
     if (url.pathname === "/") {
       if (!fs.existsSync(INDEX_FILE)) {
         res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
@@ -101,7 +123,8 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/api/status") {
       const t = loadTokens();
       return json(res, 200, {
-        connected: Boolean(STRAVA_CONFIGURED && t && t.access_token),
+        connected: Boolean(t && t.access_token),
+        callbackDomain: new URL(baseUrl).host,
         athlete: t?.athlete
           ? {
               name: `${t.athlete.firstname || ""} ${t.athlete.lastname || ""}`.trim(),
@@ -112,12 +135,11 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (url.pathname === "/strava/login") {
-      if (!STRAVA_CONFIGURED) return json(res, 503, { error: "Integração Strava não configurada no servidor." });
       const state = crypto.randomBytes(16).toString("hex");
       const q = new URLSearchParams({
         client_id: CLIENT_ID,
         response_type: "code",
-        redirect_uri: `${BASE_URL}/strava/callback`,
+        redirect_uri: `${baseUrl}/strava/callback`,
         approval_prompt: "auto",
         scope: "activity:read,activity:read_all",
         state,
@@ -130,7 +152,6 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (url.pathname === "/strava/callback") {
-      if (!STRAVA_CONFIGURED) return json(res, 503, { error: "Integração Strava não configurada no servidor." });
       const code = url.searchParams.get("code");
       const state = url.searchParams.get("state");
       if (url.searchParams.get("error")) {
@@ -154,7 +175,6 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (url.pathname === "/api/runs") {
-      if (!STRAVA_CONFIGURED) return json(res, 503, { error: "Integração Strava não configurada no servidor." });
       const token = await getAccessToken();
       if (!token) return json(res, 401, { error: "not_connected" });
 
@@ -167,6 +187,7 @@ const server = http.createServer(async (req, res) => {
 
       const list = await r.json();
       const validTypes = new Set(["Run", "TrailRun", "VirtualRun"]);
+
       const runs = list
         .filter((a) => validTypes.has(a.sport_type || a.type))
         .map((a) => ({
@@ -188,6 +209,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(`Servidor rodando em: ${BASE_URL}`);
+server.listen(PORT, () => {
+  console.log(`Servidor rodando na porta ${PORT}`);
 });
