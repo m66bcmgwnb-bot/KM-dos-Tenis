@@ -5,88 +5,61 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KM dos Tênis</title>
   <style>
-    :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --border: #272b36;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #fc4c02;
-      --green: #22c55e;
-      --yellow: #eab308;
-      --red: #ef4444;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 900px; margin: 0 auto; line-height: 1.5; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
-    h1 { font-size: 1.35rem; }
-    .strava-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge { font-size: 0.8rem; padding: 4px 10px; border-radius: 99px; background: #232733; color: var(--muted); }
-    .badge.ok { background: rgba(34, 197, 94, 0.15); color: var(--green); }
-    button, .btn {
-      background: #272b36; color: var(--text); border: 1px solid #363b49; padding: 9px 14px;
-      border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
-    }
-    .btn-strava { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn-danger { color: var(--red); border-color: rgba(239, 68, 68, 0.4); background: transparent; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
-    @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .card h2 { font-size: 1rem; margin-bottom: 12px; color: #e2e8f0; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    input, select {
-      width: 100%; background: #101318; border: 1px solid var(--border); color: var(--text);
-      padding: 10px; border-radius: 8px; font-size: 0.95rem;
-    }
-    .photo-picker {
-      background: #101318; border: 1px dashed #363b49; border-radius: 8px; padding: 8px;
-      text-align: center; cursor: pointer; font-size: 0.82rem; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; position: relative; overflow: hidden;
-    }
-    .photo-picker img { width: 100%; height: 64px; object-fit: contain; background: #fff; border-radius: 6px; }
-    .shoe-list { display: grid; gap: 14px; margin-bottom: 24px; }
-    .shoe-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .shoe-item.default { border-color: rgba(252, 76, 2, 0.65); }
-    .shoe-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
-    .shoe-title { font-weight: 700; font-size: 1.05rem; }
-    .shoe-sub { font-size: 0.85rem; color: var(--muted); }
-    .shoe-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
-    .photo-slot {
-      position: relative; height: 125px; background: #101318; border: 1px dashed #363b49;
-      border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center;
-      color: var(--muted); font-size: 0.82rem; cursor: pointer;
-    }
-    .photo-slot.has-img { border-style: solid; border-color: var(--border); background: #ffffff; }
-    .photo-slot img { width: 100%; height: 100%; object-fit: contain; padding: 6px; display: block; }
-    .photo-edit-btn {
-      position: absolute; bottom: 6px; right: 6px; background: rgba(15, 17, 21, 0.85);
-      border: 1px solid #363b49; color: #fff; font-size: 0.72rem; padding: 4px 8px; border-radius: 6px;
-    }
-    .bar-bg { height: 10px; background: #101318; border-radius: 99px; overflow: hidden; margin: 10px 0 6px; }
-    .bar-fill { height: 100%; transition: width 0.3s; }
-    .shoe-stats { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { text-align: left; padding: 10px 6px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
-    .toast { position: fixed; bottom: 16px; left: 16px; right: 16px; max-width: 420px; margin: 0 auto; background: #232733; border: 1px solid var(--border); padding: 12px 16px; border-radius: 10px; display: none; text-align: center; z-index: 50; }
-    .modal {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); display: none;
-      align-items: center; justify-content: center; padding: 20px; z-index: 100;
-    }
-    .modal img { max-width: 100%; max-height: 85vh; border-radius: 12px; background: #fff; padding: 8px; }
+    :root { --bg:#0f1115; --card:#181b22; --border:#272b36; --text:#f1f5f9; --muted:#94a3b8; --accent:#fc4c02; --green:#22c55e; --yellow:#eab308; --red:#ef4444; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+    body { background:var(--bg); color:var(--text); padding:16px; max-width:900px; margin:0 auto; line-height:1.5; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:20px; }
+    h1 { font-size:1.35rem; }
+    .strava-box { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .badge { font-size:.8rem; padding:4px 10px; border-radius:99px; background:#232733; color:var(--muted); }
+    .badge.ok { background:rgba(34,197,94,.15); color:var(--green); }
+    button,.btn { background:#272b36; color:var(--text); border:1px solid #363b49; padding:9px 14px; border-radius:8px; cursor:pointer; font-size:.9rem; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+    .btn-strava { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .btn-danger { color:var(--red); border-color:rgba(239,68,68,.4); background:transparent; }
+    .setup-banner { background:rgba(252,76,2,.1); border:1px solid rgba(252,76,2,.45); border-radius:12px; padding:14px; margin-bottom:20px; font-size:.88rem; display:none; }
+    .domain-pill { display:flex; align-items:center; justify-content:space-between; gap:8px; background:#101318; border:1px solid var(--border); padding:8px 10px; border-radius:8px; margin:8px 0; font-family:monospace; font-size:.85rem; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px; }
+    @media (max-width:680px) { .grid { grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    .card h2 { font-size:1rem; margin-bottom:12px; color:#e2e8f0; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+    input,select { width:100%; background:#101318; border:1px solid var(--border); color:var(--text); padding:10px; border-radius:8px; font-size:.95rem; }
+    .photo-picker { background:#101318; border:1px dashed #363b49; border-radius:8px; padding:8px; text-align:center; cursor:pointer; font-size:.82rem; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:64px; position:relative; overflow:hidden; }
+    .photo-picker img { width:100%; height:64px; object-fit:contain; background:#fff; border-radius:6px; }
+    .shoe-list { display:grid; gap:14px; margin-bottom:24px; }
+    .shoe-item { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .shoe-item.default { border-color:rgba(252,76,2,.65); }
+    .shoe-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px; }
+    .shoe-title { font-weight:700; font-size:1.05rem; }
+    .shoe-sub { font-size:.85rem; color:var(--muted); }
+    .shoe-photos { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0; }
+    .photo-slot { position:relative; height:125px; background:#101318; border:1px dashed #363b49; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:.82rem; cursor:pointer; }
+    .photo-slot.has-img { border-style:solid; border-color:var(--border); background:#fff; }
+    .photo-slot img { width:100%; height:100%; object-fit:contain; padding:6px; display:block; }
+    .photo-edit-btn { position:absolute; bottom:6px; right:6px; background:rgba(15,17,21,.85); border:1px solid #363b49; color:#fff; font-size:.72rem; padding:4px 8px; border-radius:6px; }
+    .bar-bg { height:10px; background:#101318; border-radius:99px; overflow:hidden; margin:10px 0 6px; }
+    .bar-fill { height:100%; transition:width .3s; }
+    .shoe-stats { display:flex; justify-content:space-between; font-size:.85rem; color:var(--muted); }
+    table { width:100%; border-collapse:collapse; font-size:.88rem; }
+    th,td { text-align:left; padding:10px 6px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-weight:600; font-size:.78rem; text-transform:uppercase; }
+    .toast { position:fixed; bottom:16px; left:16px; right:16px; max-width:420px; margin:0 auto; background:#232733; border:1px solid var(--border); padding:12px 16px; border-radius:10px; display:none; text-align:center; z-index:50; }
+    .modal { position:fixed; inset:0; background:rgba(0,0,0,.88); display:none; align-items:center; justify-content:center; padding:20px; z-index:100; }
+    .modal img { max-width:100%; max-height:85vh; border-radius:12px; background:#fff; padding:8px; }
   </style>
 </head>
 <body>
-
   <header>
-    <div>
-      <h1>KM dos Tênis</h1>
-      <div id="domainHint" style="font-size: 0.75rem; color: var(--muted);"></div>
-    </div>
-    <div class="strava-box" id="stravaControls">
-      <span class="badge">Carregando...</span>
-    </div>
+    <h1>KM dos Tênis</h1>
+    <div class="strava-box" id="stravaControls"><span class="badge">Carregando...</span></div>
   </header>
+
+  <div class="setup-banner" id="setupBanner">
+    <strong>Antes de conectar o Strava:</strong> confira se o campo <em>Authorization Callback Domain</em> em
+    <a href="https://www.strava.com/settings/api" target="_blank" style="color:#fc4c02">strava.com/settings/api</a>
+    está salvo exatamente com este domínio (sem <code>https://</code>):
+    <div class="domain-pill"><span id="domainText">...</span><button type="button" style="padding:5px 10px;font-size:.78rem" onclick="copyDomain()">Copiar</button></div>
+  </div>
 
   <div class="grid">
     <div class="card">
@@ -97,14 +70,8 @@
           <input type="number" id="shoeLimit" placeholder="Limite km (700)" value="700" min="50" required />
         </div>
         <div class="form-row">
-          <label class="photo-picker" id="previewBox0">
-            <span>+ Foto 1 (Lateral)</span>
-            <input type="file" accept="image/*" hidden onchange="handleNewPhoto(0, this)" />
-          </label>
-          <label class="photo-picker" id="previewBox1">
-            <span>+ Foto 2 (Solado)</span>
-            <input type="file" accept="image/*" hidden onchange="handleNewPhoto(1, this)" />
-          </label>
+          <label class="photo-picker" id="previewBox0"><span>+ Foto 1 (Lateral)</span><input type="file" accept="image/*" hidden onchange="handleNewPhoto(0,this)" /></label>
+          <label class="photo-picker" id="previewBox1"><span>+ Foto 2 (Solado)</span><input type="file" accept="image/*" hidden onchange="handleNewPhoto(1,this)" /></label>
         </div>
         <div class="form-row">
           <input type="number" id="shoeInitial" placeholder="Km anteriores (0)" value="0" min="0" step="0.1" />
@@ -120,77 +87,56 @@
           <input type="text" id="runName" placeholder="Nome do treino" required />
           <input type="number" id="runKm" placeholder="Km (ex: 5.5)" step="0.01" min="0.1" required />
         </div>
-        <div class="form-row">
-          <input type="date" id="runDate" required />
-          <button type="submit">Salvar Treino</button>
-        </div>
+        <div class="form-row"><input type="date" id="runDate" required /><button type="submit">Salvar Treino</button></div>
       </form>
     </div>
   </div>
 
-  <h2 style="font-size: 1.05rem; margin-bottom: 10px;">Meus Tênis</h2>
+  <h2 style="font-size:1.05rem;margin-bottom:10px">Meus Tênis</h2>
   <div class="shoe-list" id="shoeList"></div>
 
-  <div class="card" style="overflow-x: auto;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-      <h2 style="margin: 0;">Corridas (<span id="runCount">0</span>)</h2>
-      <button onclick="clearLocalData()" class="btn-danger" style="font-size: 0.78rem; padding: 5px 10px;">Restaurar Padrão</button>
+  <div class="card" style="overflow-x:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2 style="margin:0">Corridas (<span id="runCount">0</span>)</h2>
+      <button onclick="clearLocalData()" class="btn-danger" style="font-size:.78rem;padding:5px 10px">Restaurar Padrão</button>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Data</th>
-          <th>Treino</th>
-          <th>Km</th>
-          <th>Pace</th>
-          <th>Tênis</th>
-        </tr>
-      </thead>
-      <tbody id="runsTable"></tbody>
-    </table>
+    <table><thead><tr><th>Data</th><th>Treino</th><th>Km</th><th>Pace</th><th>Tênis</th></tr></thead><tbody id="runsTable"></tbody></table>
   </div>
 
   <input type="file" id="cardPhotoInput" accept="image/*" hidden />
-
-  <div class="modal" id="photoModal" onclick="this.style.display='none'">
-    <img id="modalImg" src="" alt="Foto do tênis" />
-  </div>
-
+  <div class="modal" id="photoModal" onclick="this.style.display='none'"><img id="modalImg" src="" alt="Foto do tênis" /></div>
   <div class="toast" id="toast"></div>
 
   <script>
     const STORAGE_KEY = "shoe_tracker_v2";
     let state = loadState();
-    let pendingPhotos = [null, null];
+    let pendingPhotos = [null,null];
     let editingTarget = null;
+    let currentDomain = "";
 
     function loadState() {
+      const defaultShoes = [
+        {id:"shoe_mizuno_1",name:"Mizuno Wave Rebellion Verde",limitKm:600,initialKm:0,photos:["IMG_4019.jpeg",null]},
+        {id:"shoe_mizuno_2",name:"Mizuno Neo Vista Preto",limitKm:750,initialKm:0,photos:["IMG_3809.webp",null]}
+      ];
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
         if (saved && Array.isArray(saved.shoes)) {
-          saved.shoes = saved.shoes.map((s) => ({
-            ...s,
-            photos: Array.isArray(s.photos) ? [s.photos[0] || null, s.photos[1] || null] : [null, null],
-          }));
+          saved.shoes = saved.shoes.map((s) => ({...s,photos:Array.isArray(s.photos)?[s.photos[0]||null,s.photos[1]||null]:[null,null]}));
           return saved;
         }
+        const oldV1 = JSON.parse(localStorage.getItem("shoe_tracker_v1"));
+        if (oldV1 && Array.isArray(oldV1.runs) && oldV1.runs.length > 0) {
+          const migratedRuns = oldV1.runs.map((r) => ({...r,shoeId:"shoe_mizuno_1"}));
+          return {defaultShoeId:"shoe_mizuno_1",shoes:defaultShoes,runs:migratedRuns};
+        }
       } catch {}
-      return {
-        defaultShoeId: "shoe_mizuno_1",
-        shoes: [
-          { id: "shoe_mizuno_1", name: "Mizuno Wave Rebellion Verde", limitKm: 600, initialKm: 0, photos: ["IMG_4019.jpeg", null] },
-          { id: "shoe_mizuno_2", name: "Mizuno Neo Vista Preto", limitKm: 750, initialKm: 0, photos: ["IMG_3809.webp", null] },
-        ],
-        runs: [],
-      };
+      return {defaultShoeId:"shoe_mizuno_1",shoes:defaultShoes,runs:[]};
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {
-        notify("Memória do navegador cheia. Tente remover fotos antigas.");
-      }
+      try { localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }
+      catch { notify("Memória do navegador cheia. Tente remover fotos antigas."); }
       render();
     }
 
@@ -199,311 +145,155 @@
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(el._t);
-      el._t = setTimeout(() => (el.style.display = "none"), 3500);
+      el._t = setTimeout(() => (el.style.display="none"),3500);
+    }
+
+    function copyDomain() {
+      if (!currentDomain) return;
+      navigator.clipboard?.writeText(currentDomain);
+      notify("Domínio copiado: "+currentDomain);
     }
 
     function compressImage(file) {
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve,reject) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 520;
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-              } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
-              }
+            const maxDim=520;
+            let w=img.width,h=img.height;
+            if (w>maxDim||h>maxDim) {
+              if(w>h){h=Math.round(h*maxDim/w);w=maxDim;}else{w=Math.round(w*maxDim/h);h=maxDim;}
             }
-            const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
-            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", 0.72));
+            const canvas=document.createElement("canvas");
+            canvas.width=w; canvas.height=h;
+            canvas.getContext("2d").drawImage(img,0,0,w,h);
+            resolve(canvas.toDataURL("image/jpeg",.72));
           };
-          img.onerror = reject;
-          img.src = ev.target.result;
+          img.onerror=reject; img.src=ev.target.result;
         };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+        reader.onerror=reject; reader.readAsDataURL(file);
       });
     }
 
-    async function handleNewPhoto(slot, input) {
-      const file = input.files?.[0];
-      if (!file) return;
+    async function handleNewPhoto(slot,input) {
+      const file=input.files?.[0]; if(!file)return;
       try {
-        const compressed = await compressImage(file);
-        pendingPhotos[slot] = compressed;
-        const box = document.getElementById("previewBox" + slot);
-        box.innerHTML = `<img src="${compressed}" alt="Prévia" /><input type="file" accept="image/*" hidden onchange="handleNewPhoto(${slot}, this)" />`;
-      } catch {
-        notify("Não foi possível carregar essa imagem.");
-      }
+        const compressed=await compressImage(file); pendingPhotos[slot]=compressed;
+        const box=document.getElementById("previewBox"+slot);
+        box.innerHTML=`<img src="${compressed}" alt="Prévia" /><input type="file" accept="image/*" hidden onchange="handleNewPhoto(${slot},this)" />`;
+      } catch { notify("Não foi possível carregar essa imagem."); }
     }
 
-    function triggerCardPhoto(shoeId, slot, event) {
-      if (event) event.stopPropagation();
-      editingTarget = { shoeId, slot };
-      const input = document.getElementById("cardPhotoInput");
-      input.value = "";
-      input.click();
+    function triggerCardPhoto(shoeId,slot,event) {
+      if(event)event.stopPropagation();
+      editingTarget={shoeId,slot};
+      const input=document.getElementById("cardPhotoInput"); input.value=""; input.click();
     }
 
-    document.getElementById("cardPhotoInput").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file || !editingTarget) return;
+    document.getElementById("cardPhotoInput").addEventListener("change",async(e) => {
+      const file=e.target.files?.[0]; if(!file||!editingTarget)return;
       try {
-        const compressed = await compressImage(file);
-        const shoe = state.shoes.find((s) => s.id === editingTarget.shoeId);
-        if (shoe) {
-          shoe.photos[editingTarget.slot] = compressed;
-          saveState();
-          notify("Foto do tênis atualizada!");
-        }
-      } catch {
-        notify("Erro ao processar a foto.");
-      }
+        const compressed=await compressImage(file);
+        const shoe=state.shoes.find((s)=>s.id===editingTarget.shoeId);
+        if(shoe){shoe.photos[editingTarget.slot]=compressed;saveState();notify("Foto do tênis atualizada!");}
+      } catch { notify("Erro ao processar a foto."); }
     });
 
-    function openModal(src) {
-      if (!src) return;
-      document.getElementById("modalImg").src = src;
-      document.getElementById("photoModal").style.display = "flex";
-    }
+    function openModal(src) { if(!src)return; document.getElementById("modalImg").src=src; document.getElementById("photoModal").style.display="flex"; }
 
-    function formatPace(km, secs) {
-      if (!km || !secs) return "-";
-      const paceSec = Math.round(secs / km);
-      const min = Math.floor(paceSec / 60);
-      const sec = String(paceSec % 60).padStart(2, "0");
+    function formatPace(km,secs) {
+      if(!km||!secs)return "-";
+      const paceSec=Math.round(secs/km),min=Math.floor(paceSec/60),sec=String(paceSec%60).padStart(2,"0");
       return `${min}:${sec}`;
     }
 
     async function checkStravaStatus() {
-      const box = document.getElementById("stravaControls");
+      const box=document.getElementById("stravaControls"),banner=document.getElementById("setupBanner");
       try {
-        const res = await fetch("/api/status");
-        const data = await res.json();
-        if (data.callbackDomain) {
-          document.getElementById("domainHint").textContent = "Domínio Strava: " + data.callbackDomain;
-        }
-        if (data.connected) {
-          box.innerHTML = `
-            <span class="badge ok">${data.athlete?.name || "Conectado"}</span>
-            <button class="btn-strava" onclick="syncStrava()">Sincronizar</button>
-            <button class="btn-danger" onclick="logoutStrava()">Sair</button>
-          `;
+        const res=await fetch("/api/status"),data=await res.json();
+        currentDomain=data.callbackDomain||window.location.host;
+        document.getElementById("domainText").textContent=currentDomain;
+        if(data.connected){
+          banner.style.display="none";
+          box.innerHTML=`<span class="badge ok">${data.athlete?.name||"Conectado"}</span><button class="btn-strava" onclick="syncStrava()">Sincronizar</button><button class="btn-danger" onclick="logoutStrava()">Sair</button>`;
           syncStrava(true);
-        } else {
-          box.innerHTML = `<a href="/strava/login" class="btn btn-strava">Conectar Strava</a>`;
-        }
-      } catch {
-        box.innerHTML = `<span class="badge">Offline</span>`;
-      }
+        }else{banner.style.display="block";box.innerHTML=`<a href="/strava/login" class="btn btn-strava">Conectar Strava</a>`;}
+      } catch { box.innerHTML=`<span class="badge">Offline</span>`; }
     }
 
-    async function syncStrava(silent = false) {
+    async function syncStrava(silent=false) {
       try {
-        const res = await fetch("/api/runs");
-        if (res.status === 401) {
-          checkStravaStatus();
-          return;
+        const res=await fetch("/api/runs");
+        if(res.status===401){checkStravaStatus();return;}
+        const data=await res.json(); if(!res.ok)throw new Error(data.error||"Falha ao sincronizar");
+        const existingMap=new Map(state.runs.map((r)=>[r.id,r]));let added=0;
+        for(const r of data.runs){
+          if(existingMap.has(r.id)){const old=existingMap.get(r.id);existingMap.set(r.id,{...r,shoeId:old.shoeId});}
+          else{existingMap.set(r.id,{...r,shoeId:state.defaultShoeId||state.shoes[0]?.id||""});added++;}
         }
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Falha ao sincronizar");
-
-        const existingMap = new Map(state.runs.map((r) => [r.id, r]));
-        let added = 0;
-
-        for (const r of data.runs) {
-          if (existingMap.has(r.id)) {
-            const old = existingMap.get(r.id);
-            existingMap.set(r.id, { ...r, shoeId: old.shoeId });
-          } else {
-            existingMap.set(r.id, { ...r, shoeId: state.defaultShoeId || state.shoes[0]?.id || "" });
-            added++;
-          }
-        }
-
-        state.runs = Array.from(existingMap.values()).sort((a, b) => b.date.localeCompare(a.date));
-        saveState();
-        if (!silent || added > 0) notify(`${added} nova(s) corrida(s) importada(s)!`);
-      } catch (err) {
-        notify("Erro: " + err.message);
-      }
+        state.runs=Array.from(existingMap.values()).sort((a,b)=>b.date.localeCompare(a.date));
+        saveState();if(!silent||added>0)notify(`${added} nova(s) corrida(s) importada(s)!`);
+      } catch(err){notify("Erro: "+err.message);}
     }
 
-    async function logoutStrava() {
-      await fetch("/strava/logout");
-      notify("Strava desconectado.");
-      checkStravaStatus();
-    }
+    async function logoutStrava(){await fetch("/strava/logout");notify("Strava desconectado.");checkStravaStatus();}
 
-    document.getElementById("shoeForm").addEventListener("submit", (e) => {
+    document.getElementById("shoeForm").addEventListener("submit",(e)=>{
       e.preventDefault();
-      const name = document.getElementById("shoeName").value.trim();
-      const limitKm = parseFloat(document.getElementById("shoeLimit").value) || 700;
-      const initialKm = parseFloat(document.getElementById("shoeInitial").value) || 0;
-      const id = "shoe_" + Date.now();
-
-      state.shoes.push({ id, name, limitKm, initialKm, photos: [...pendingPhotos] });
-      if (!state.defaultShoeId) state.defaultShoeId = id;
-
-      pendingPhotos = [null, null];
-      e.target.reset();
-      document.getElementById("shoeLimit").value = 700;
-      document.getElementById("shoeInitial").value = 0;
-      document.getElementById("previewBox0").innerHTML = `<span>+ Foto 1 (Lateral)</span><input type="file" accept="image/*" hidden onchange="handleNewPhoto(0, this)" />`;
-      document.getElementById("previewBox1").innerHTML = `<span>+ Foto 2 (Solado)</span><input type="file" accept="image/*" hidden onchange="handleNewPhoto(1, this)" />`;
-
-      saveState();
-      notify(`"${name}" adicionado!`);
+      const name=document.getElementById("shoeName").value.trim();
+      const limitKm=parseFloat(document.getElementById("shoeLimit").value)||700;
+      const initialKm=parseFloat(document.getElementById("shoeInitial").value)||0;
+      const id="shoe_"+Date.now();
+      state.shoes.push({id,name,limitKm,initialKm,photos:[...pendingPhotos]});
+      if(!state.defaultShoeId)state.defaultShoeId=id;
+      pendingPhotos=[null,null];e.target.reset();
+      document.getElementById("shoeLimit").value=700;document.getElementById("shoeInitial").value=0;
+      document.getElementById("previewBox0").innerHTML=`<span>+ Foto 1 (Lateral)</span><input type="file" accept="image/*" hidden onchange="handleNewPhoto(0,this)" />`;
+      document.getElementById("previewBox1").innerHTML=`<span>+ Foto 2 (Solado)</span><input type="file" accept="image/*" hidden onchange="handleNewPhoto(1,this)" />`;
+      saveState();notify(`"${name}" adicionado!`);
     });
 
-    document.getElementById("manualRunForm").addEventListener("submit", (e) => {
+    document.getElementById("manualRunForm").addEventListener("submit",(e)=>{
       e.preventDefault();
-      const name = document.getElementById("runName").value.trim();
-      const km = parseFloat(document.getElementById("runKm").value);
-      const date = document.getElementById("runDate").value;
-
-      state.runs.unshift({
-        id: "manual_" + Date.now(),
-        name,
-        km,
-        date,
-        secs: 0,
-        shoeId: state.defaultShoeId || state.shoes[0]?.id || "",
-      });
-      e.target.reset();
-      document.getElementById("runDate").valueAsDate = new Date();
-      saveState();
-      notify("Treino registrado!");
+      const name=document.getElementById("runName").value.trim();
+      const km=parseFloat(document.getElementById("runKm").value);const date=document.getElementById("runDate").value;
+      state.runs.unshift({id:"manual_"+Date.now(),name,km,date,secs:0,shoeId:state.defaultShoeId||state.shoes[0]?.id||""});
+      e.target.reset();document.getElementById("runDate").valueAsDate=new Date();saveState();notify("Treino registrado!");
     });
 
-    function setDefaultShoe(id) {
-      state.defaultShoeId = id;
-      saveState();
-    }
-
-    function deleteShoe(id) {
-      if (!confirm("Remover este tênis?")) return;
-      state.shoes = state.shoes.filter((s) => s.id !== id);
-      if (state.defaultShoeId === id) state.defaultShoeId = state.shoes[0]?.id || "";
-      saveState();
-    }
-
-    function assignRunShoe(runId, shoeId) {
-      const run = state.runs.find((r) => r.id === runId);
-      if (run) {
-        run.shoeId = shoeId;
-        saveState();
-      }
-    }
-
-    function clearLocalData() {
-      if (!confirm("Restaurar os 2 tênis originais e limpar corridas locais?")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = loadState();
-      saveState();
-    }
+    function setDefaultShoe(id){state.defaultShoeId=id;saveState();}
+    function deleteShoe(id){if(!confirm("Remover este tênis?"))return;state.shoes=state.shoes.filter((s)=>s.id!==id);if(state.defaultShoeId===id)state.defaultShoeId=state.shoes[0]?.id||"";saveState();}
+    function assignRunShoe(runId,shoeId){const run=state.runs.find((r)=>r.id===runId);if(run){run.shoeId=shoeId;saveState();}}
+    function clearLocalData(){if(!confirm("Restaurar os 2 tênis originais e limpar corridas locais?"))return;localStorage.removeItem(STORAGE_KEY);state=loadState();saveState();}
 
     function render() {
-      const shoeList = document.getElementById("shoeList");
-      if (state.shoes.length === 0) {
-        shoeList.innerHTML = `<div class="card" style="color: var(--muted);">Nenhum tênis cadastrado.</div>`;
-      } else {
-        shoeList.innerHTML = state.shoes
-          .map((shoe) => {
-            const runsKm = state.runs
-              .filter((r) => r.shoeId === shoe.id)
-              .reduce((acc, r) => acc + (Number(r.km) || 0), 0);
-            const totalKm = Math.round((shoe.initialKm + runsKm) * 100) / 100;
-            const pct = Math.min(100, Math.round((totalKm / shoe.limitKm) * 100));
-            const remaining = Math.max(0, Math.round((shoe.limitKm - totalKm) * 10) / 10);
-            const isDefault = state.defaultShoeId === shoe.id;
-
-            let color = "var(--green)";
-            if (pct >= 95) color = "var(--red)";
-            else if (pct >= 75) color = "var(--yellow)";
-
-            const photoSlots = [0, 1]
-              .map((idx) => {
-                const img = shoe.photos?.[idx];
-                const label = idx === 0 ? "+ Foto 1 (Lateral)" : "+ Foto 2 (Solado)";
-                if (img) {
-                  return `
-                    <div class="photo-slot has-img" onclick="openModal('${img}')">
-                      <img src="${img}" alt="Foto ${idx + 1}" />
-                      <span class="photo-edit-btn" onclick="triggerCardPhoto('${shoe.id}', ${idx}, event)">Trocar</span>
-                    </div>
-                  `;
-                }
-                return `
-                  <div class="photo-slot" onclick="triggerCardPhoto('${shoe.id}', ${idx}, event)">
-                    <span>${label}</span>
-                  </div>
-                `;
-              })
-              .join("");
-
-            return `
-              <div class="shoe-item ${isDefault ? "default" : ""}">
-                <div class="shoe-top">
-                  <div>
-                    <div class="shoe-title">${shoe.name} ${isDefault ? '<span class="badge ok">Padrão</span>' : ""}</div>
-                    <div class="shoe-sub">${totalKm} km / ${shoe.limitKm} km (${pct}%)</div>
-                  </div>
-                  <div style="display:flex; gap:6px;">
-                    ${!isDefault ? `<button style="padding:6px 10px; font-size:0.8rem;" onclick="setDefaultShoe('${shoe.id}')">Padrão</button>` : ""}
-                    <button class="btn-danger" style="padding:6px 10px; font-size:0.8rem;" onclick="deleteShoe('${shoe.id}')">Excluir</button>
-                  </div>
-                </div>
-                <div class="shoe-photos">${photoSlots}</div>
-                <div class="bar-bg"><div class="bar-fill" style="width:${pct}%; background:${color};"></div></div>
-                <div class="shoe-stats">
-                  <span>Restante: <strong>${remaining} km</strong></span>
-                  <span>${pct >= 95 ? "Trocar em breve" : "OK"}</span>
-                </div>
-              </div>
-            `;
-          })
-          .join("");
+      const shoeList=document.getElementById("shoeList");
+      if(state.shoes.length===0){shoeList.innerHTML=`<div class="card" style="color:var(--muted)">Nenhum tênis cadastrado.</div>`;}
+      else {
+        shoeList.innerHTML=state.shoes.map((shoe)=>{
+          const runsKm=state.runs.filter((r)=>r.shoeId===shoe.id).reduce((acc,r)=>acc+(Number(r.km)||0),0);
+          const totalKm=Math.round((shoe.initialKm+runsKm)*100)/100;
+          const pct=Math.min(100,Math.round(totalKm/shoe.limitKm*100));
+          const remaining=Math.max(0,Math.round((shoe.limitKm-totalKm)*10)/10);
+          const isDefault=state.defaultShoeId===shoe.id;
+          let color="var(--green)";if(pct>=95)color="var(--red)";else if(pct>=75)color="var(--yellow)";
+          const photoSlots=[0,1].map((idx)=>{
+            const img=shoe.photos?.[idx],label=idx===0?"+ Foto 1 (Lateral)":"+ Foto 2 (Solado)";
+            return img?`<div class="photo-slot has-img" onclick="openModal('${img}')"><img src="${img}" alt="Foto ${idx+1}" /><span class="photo-edit-btn" onclick="triggerCardPhoto('${shoe.id}',${idx},event)">Trocar</span></div>`:`<div class="photo-slot" onclick="triggerCardPhoto('${shoe.id}',${idx},event)"><span>${label}</span></div>`;
+          }).join("");
+          return `<div class="shoe-item ${isDefault?"default":""}"><div class="shoe-top"><div><div class="shoe-title">${shoe.name} ${isDefault?'<span class="badge ok">Padrão</span>':""}</div><div class="shoe-sub">${totalKm} km / ${shoe.limitKm} km (${pct}%)</div></div><div style="display:flex;gap:6px">${!isDefault?`<button style="padding:6px 10px;font-size:.8rem" onclick="setDefaultShoe('${shoe.id}')">Padrão</button>`:""}<button class="btn-danger" style="padding:6px 10px;font-size:.8rem" onclick="deleteShoe('${shoe.id}')">Excluir</button></div></div><div class="shoe-photos">${photoSlots}</div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div><div class="shoe-stats"><span>Restante: <strong>${remaining} km</strong></span><span>${pct>=95?"Trocar em breve":"OK"}</span></div></div>`;
+        }).join("");
       }
-
-      document.getElementById("runCount").textContent = state.runs.length;
-      const tbody = document.getElementById("runsTable");
-      tbody.innerHTML = state.runs
-        .map((run) => {
-          const options = state.shoes
-            .map((s) => `<option value="${s.id}" ${s.id === run.shoeId ? "selected" : ""}>${s.name}</option>`)
-            .join("");
-          return `
-            <tr>
-              <td>${run.date.slice(5)}</td>
-              <td>${run.name}</td>
-              <td><strong>${run.km}</strong></td>
-              <td>${formatPace(run.km, run.secs)}</td>
-              <td>
-                <select style="padding:6px; font-size:0.85rem;" onchange="assignRunShoe('${run.id}', this.value)">
-                  <option value="">-- Nenhum --</option>
-                  ${options}
-                </select>
-              </td>
-            </tr>
-          `;
-        })
-        .join("");
+      document.getElementById("runCount").textContent=state.runs.length;
+      document.getElementById("runsTable").innerHTML=state.runs.map((run)=>{
+        const options=state.shoes.map((s)=>`<option value="${s.id}" ${s.id===run.shoeId?"selected":""}>${s.name}</option>`).join("");
+        return `<tr><td>${run.date.slice(5)}</td><td>${run.name}</td><td><strong>${run.km}</strong></td><td>${formatPace(run.km,run.secs)}</td><td><select style="padding:6px;font-size:.85rem" onchange="assignRunShoe('${run.id}',this.value)"><option value="">-- Nenhum --</option>${options}</select></td></tr>`;
+      }).join("");
     }
 
-    document.getElementById("runDate").valueAsDate = new Date();
-    render();
-    checkStravaStatus();
+    document.getElementById("runDate").valueAsDate=new Date();
+    render();checkStravaStatus();
   </script>
 </body>
 </html>

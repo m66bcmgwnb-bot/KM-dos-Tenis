@@ -14,8 +14,8 @@ if (fs.existsSync(envPath)) {
 }
 
 const PORT = process.env.PORT || 3000;
-const CLIENT_ID = process.env.STRAVA_CLIENT_ID;
-const CLIENT_SECRET = process.env.STRAVA_CLIENT_SECRET;
+const CLIENT_ID = (process.env.STRAVA_CLIENT_ID || "").trim();
+const CLIENT_SECRET = (process.env.STRAVA_CLIENT_SECRET || "").trim();
 const TOKEN_FILE = path.join(__dirname, "tokens.json");
 const INDEX_FILE = path.join(__dirname, "index.html");
 
@@ -32,11 +32,32 @@ if (!CLIENT_ID || !CLIENT_SECRET) {
 }
 
 function getBaseUrl(req) {
-  if (process.env.BASE_URL) return process.env.BASE_URL.replace(/\/$/, "");
-  const proto = (req.headers["x-forwarded-proto"] || "http").split(",")[0].trim();
-  const host = req.headers["x-forwarded-host"] || req.headers.host;
-  if (host) return `${proto}://${host}`;
-  return (process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`).replace(/\/$/, "");
+  const host = (req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
+  if (host && !host.startsWith("localhost") && !host.startsWith("127.0.0.1")) {
+    return `https://${host}`;
+  }
+  if (process.env.RENDER_EXTERNAL_URL) {
+    return process.env.RENDER_EXTERNAL_URL.trim().replace(/\/$/, "");
+  }
+  if (process.env.BASE_URL) {
+    return process.env.BASE_URL.trim().replace(/\/$/, "");
+  }
+  return `http://${host || "localhost:" + PORT}`;
+}
+
+function createState() {
+  const ts = String(Date.now());
+  const sig = crypto.createHmac("sha256", CLIENT_SECRET).update(ts).digest("hex").slice(0, 24);
+  return `${ts}.${sig}`;
+}
+
+function verifyState(state) {
+  if (!state || !state.includes(".")) return false;
+  const [ts, sig] = state.split(".");
+  const age = Date.now() - Number(ts);
+  if (!Number.isFinite(age) || age < 0 || age > 15 * 60 * 1000) return false;
+  const expected = crypto.createHmac("sha256", CLIENT_SECRET).update(ts).digest("hex").slice(0, 24);
+  return sig === expected;
 }
 
 function loadTokens() {
@@ -89,12 +110,12 @@ function json(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-function readCookie(req, name) {
-  const part = (req.headers.cookie || "")
-    .split(";")
-    .map((s) => s.trim())
-    .find((s) => s.startsWith(name + "="));
-  return part ? part.slice(name.length + 1) : null;
+function htmlError(res, title, detail) {
+  res.writeHead(400, { "Content-Type": "text/html; charset=utf-8" });
+  res.end(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Erro Strava</title><style>body{background:#0f1115;color:#f1f5f9;font-family:system-ui;padding:24px;max-width:480px;margin:40px auto}
+  .box{background:#181b22;border:1px solid #ef4444;border-radius:12px;padding:20px}a{display:inline-block;margin-top:16px;background:#fc4c02;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600}</style>
+  </head><body><div class="box"><h2>${title}</h2><p style="margin-top:10px;color:#cbd5e1;word-break:break-word">${detail}</p><a href="/">Voltar ao site</a></div></body></html>`);
 }
 
 const server = http.createServer(async (req, res) => {
@@ -125,6 +146,8 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, {
         connected: Boolean(t && t.access_token),
         callbackDomain: new URL(baseUrl).host,
+        redirectUri: `${baseUrl}/strava/callback`,
+        clientIdPreview: CLIENT_ID ? `${CLIENT_ID.slice(0, 3)}...` : "vazio",
         athlete: t?.athlete
           ? {
               name: `${t.athlete.firstname || ""} ${t.athlete.lastname || ""}`.trim(),
@@ -135,7 +158,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (url.pathname === "/strava/login") {
-      const state = crypto.randomBytes(16).toString("hex");
+      const state = createState();
       const q = new URLSearchParams({
         client_id: CLIENT_ID,
         response_type: "code",
@@ -144,29 +167,28 @@ const server = http.createServer(async (req, res) => {
         scope: "activity:read,activity:read_all",
         state,
       });
-      res.writeHead(302, {
-        Location: `https://www.strava.com/oauth/authorize?${q}`,
-        "Set-Cookie": `strava_state=${state}; HttpOnly; SameSite=Lax; Path=/; Max-Age=600`,
-      });
+      res.writeHead(302, { Location: `https://www.strava.com/oauth/authorize?${q}` });
       return res.end();
     }
 
     if (url.pathname === "/strava/callback") {
       const code = url.searchParams.get("code");
       const state = url.searchParams.get("state");
-      if (url.searchParams.get("error")) {
-        return json(res, 400, { error: "Autorização negada no Strava." });
+      const errParam = url.searchParams.get("error");
+      if (errParam) {
+        return htmlError(res, "Autorização cancelada", `O Strava retornou: ${errParam}`);
       }
-      if (!code || !state || state !== readCookie(req, "strava_state")) {
-        return json(res, 400, { error: "Sessão de login expirada ou inválida. Tente novamente." });
+      if (!code || !verifyState(state)) {
+        return htmlError(res, "Sessão expirada", "O tempo de login expirou ou o link foi aberto duas vezes. Volte e clique em Conectar Strava novamente.");
       }
-      const tokenData = await tokenRequest({ grant_type: "authorization_code", code });
-      saveTokens(tokenData);
-      res.writeHead(302, {
-        Location: "/",
-        "Set-Cookie": "strava_state=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0",
-      });
-      return res.end();
+      try {
+        const tokenData = await tokenRequest({ grant_type: "authorization_code", code });
+        saveTokens(tokenData);
+        res.writeHead(302, { Location: "/" });
+        return res.end();
+      } catch (err) {
+        return htmlError(res, "Falha ao validar chaves do Strava", `Verifique se STRAVA_CLIENT_ID e STRAVA_CLIENT_SECRET no Render estão corretos. Detalhe: ${err.message}`);
+      }
     }
 
     if (url.pathname === "/strava/logout") {
